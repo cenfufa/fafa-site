@@ -1,0 +1,41 @@
+# 目标路径: /etc/crowdsec/scenarios/cloudstick-wp-extra.yaml
+# 官方 crowdsecurity/wordpress 只覆盖 wp-login.php + 200 的暴力破解。
+# 这里补充两类常见爆破入口，阈值刻意保守，避免误封正常后台/插件流量。
+# 如出现误报，先把对应段落删除或调大 capacity。
+
+type: leaky
+name: cloudstick/wp-login-bf-extended
+description: "WordPress wp-login.php POST flood (any status code)"
+filter: "evt.Meta.log_type == 'http_access-log' && evt.Parsed.file_name == 'wp-login.php' && evt.Parsed.verb == 'POST'"
+groupby: evt.Meta.source_ip
+capacity: 8
+leakspeed: 10s
+blackhole: 10m
+labels:
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1110
+  behavior: "http:bruteforce"
+  label: "WordPress Bruteforce (extended)"
+  service: wordpress
+  remediation: true
+
+---
+type: leaky
+name: cloudstick/wp-xmlrpc-bf
+description: "WordPress xmlrpc.php POST flood (bruteforce / amplification)"
+filter: "evt.Meta.log_type == 'http_access-log' && evt.Parsed.file_name == 'xmlrpc.php' && evt.Parsed.verb == 'POST'"
+groupby: evt.Meta.source_ip
+capacity: 5
+leakspeed: 10s
+blackhole: 10m
+labels:
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1110
+  behavior: "http:bruteforce"
+  label: "WordPress XML-RPC Bruteforce"
+  service: wordpress
+  remediation: true

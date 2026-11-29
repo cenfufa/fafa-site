@@ -1,0 +1,121 @@
+# robots.txt — SEO/GEO 平衡策略
+# 目标：放行搜索引擎与 AI 搜索/引用爬虫（带来曝光），拒绝 AI 训练爬虫，
+#       限速 aggressive 爬虫。真正的速率限制在 Nginx 层做（见 nginx-crawler-rate-limit.conf），
+#       robots.txt 只是"意愿声明"，不具强制力。
+#
+# 重要原则：每个 User-agent 只出现一次！同一个 UA 写多组会被合并，
+#           Disallow 一旦出现通常压过 Allow，导致放行意图失效。
+
+# ============ 1. 默认规则（所有未单独声明的爬虫）============
+User-agent: *
+Allow: /
+Crawl-delay: 3
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /?s=
+Disallow: /search/
+Disallow: /cdn-cgi/
+Allow: /wp-admin/admin-ajax.php
+
+# ============ 2. 必须放行的传统搜索引擎（SEO 命脉）============
+# 注意：Googlebot 官方不支持 Crawl-delay，靠 Nginx 限速与良好响应时间即可
+User-agent: Googlebot
+Allow: /
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 2
+Disallow: /wp-admin/
+
+User-agent: Applebot
+Allow: /
+Disallow: /wp-admin/
+
+# ============ 3. 必须放行的 AI 搜索/引用爬虫（GEO 命脉）============
+# 这些决定你的内容是否出现在 AI 回答里并带链接，务必与训练爬虫区分开
+User-agent: OAI-SearchBot
+Allow: /
+Crawl-delay: 3
+
+User-agent: PerplexityBot
+Allow: /
+Crawl-delay: 3
+
+# Anthropic 有三个独立 UA：ClaudeBot=训练(拒绝)，另两个=搜索/用户引用(放行)
+User-agent: Claude-SearchBot
+Allow: /
+Crawl-delay: 3
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: meta-webindexer
+Allow: /
+Disallow: /wp-json/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+
+# ============ 4. 明确拒绝的 AI 训练爬虫（不带来曝光，纯消耗）============
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: meta-externalfetcher
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+# ============ 5. 拒绝的 SEO 工具 / 垃圾爬虫 ============
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: SemrushBot-SWA
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: Scrapy
+Disallow: /
+
+User-agent: dotbot
+Disallow: /
+
+# ============ 6. 其他 ============
+Sitemap: https://www.bagsmade.com/sitemap_index.xml

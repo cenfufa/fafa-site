@@ -1,0 +1,19 @@
+# 目标路径: /etc/crowdsec/profiles.yaml （会覆盖原文件，安装脚本会先备份）
+# 观察期先用 1h 封禁；连续误报为 0 两周后可改为 4h。
+# 高危 WordPress 爆破 / 敏感文件探测，封禁时间加倍。必须放在通用规则之前。
+name: cloudstick_high_confidence_ban
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip" && (Alert.GetScenario() in ["crowdsecurity/http-bf-wordpress_bf", "crowdsecurity/http-wordpress_wpconfig", "crowdsecurity/http-wordpress-scan", "crowdsecurity/http-sensitive-files", "cloudstick/wp-login-bf-extended", "cloudstick/wp-xmlrpc-bf"])
+decisions:
+  - type: ban
+    duration: 4h
+on_success: break
+
+---
+name: default_ip_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+  - type: ban
+    duration: 1h
+on_success: break

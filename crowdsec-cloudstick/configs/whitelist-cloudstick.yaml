@@ -1,0 +1,13 @@
+# 目标路径: /etc/crowdsec/parsers/s02-enrich/cloudstick-trusted.yaml
+# 上线前必须把下面两项改成你自己的真实地址，否则可能把自己的管理 IP 封掉。
+name: cloudstick/trusted-sources
+description: "Never ban CloudStick admin / monitoring / office IPs"
+filter: "1 == 1"
+whitelist:
+  reason: "CloudStick trusted networks"
+  ip:
+    - "203.0.113.2"      # TODO: 换成你的办公出口 IP（示例地址，仅为占位）
+  cidr:
+    - "127.0.0.0/8"
+    - "::1/128"
+    # - "10.0.0.0/8"     # 如有内网监控机，取消注释并按实际网段修改

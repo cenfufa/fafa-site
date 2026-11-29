@@ -1,0 +1,29 @@
+# CloudStick / nginx-cs per-site logs
+# 目标路径: /etc/crowdsec/acquis.d/cloudstick.yaml
+# 官方路径格式: /home/<username>/logs/<sitename>/nginx-cs/access.log
+# 两台不同站点使用同一份配置，无需为每个站点单独写一段。
+
+source: file
+filenames:
+  - /home/*/logs/*/nginx-cs/access.log
+labels:
+  type: nginx
+# CloudStick 的 nginx-cs 日志在部分文件系统上 inotify 不触发追加事件，
+# 改用 os.Stat 轮询，避免"文件找到了但读不到新行"的问题。
+poll_without_inotify: true
+# 新建站点/新日志文件时让引擎自动发现
+discovery_poll_enable: true
+discovery_poll_interval: 30s
+exclude_regexps:
+  - ".*\\.gz$"
+---
+source: file
+filenames:
+  - /home/*/logs/*/nginx-cs/error.log
+labels:
+  type: nginx
+poll_without_inotify: true
+discovery_poll_enable: true
+discovery_poll_interval: 30s
+exclude_regexps:
+  - ".*\\.gz$"

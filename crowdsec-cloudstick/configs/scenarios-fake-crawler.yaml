@@ -1,0 +1,42 @@
+# 目标路径: /etc/crowdsec/scenarios/cloudstick-fake-crawler.yaml
+# 作用：检测"伪装成搜索引擎/AI 爬虫 UA，但实际在扫敏感路径"的行为。
+# 背景：SEO/GEO 爬虫需要放行，但 UA 可以随意伪造。
+#       本场景只对"声称是爬虫 + 访问 WordPress 敏感路径"的组合告警，
+#       不影响正常抓取商品/文章页的合法爬虫。
+#
+# 依赖：nginx-logs 解析器提供 evt.Parsed.http_user_agent 和 evt.Parsed.uri
+
+name: cloudstick/fake-crawler-sensitive-paths
+description: "Detect fake search/AI crawlers probing WordPress sensitive paths"
+filter: |
+  evt.Parsed.http_user_agent matches "Googlebot|bingbot|Applebot|OAI-SearchBot|PerplexityBot|Claude|meta-webindexer|meta-externalagent" &&
+  evt.Parsed.uri matches "wp-login\.php|xmlrpc\.php|wp-config|\.env|\.git|phpmyadmin|/wp-admin/(?!admin-ajax)"
+type: trigger
+blackhole: 5m
+labels:
+  type: webscan
+  remediation: true
+  confidence: 3
+  spoofable:
+    - http_user_agent
+  classification:
+    - attack-T1595
+  behavior: "fake crawler probing sensitive WordPress paths"
+---
+# 补充：真正的训练爬虫如果高频抓取，也产生告警（不直接封，便于观察）
+# 用 leaky bucket：同一 IP 2 分钟内超过 60 次请求才触发
+name: cloudstick/aggressive-crawler
+description: "Detect abnormally high request rate from any crawler UA"
+filter: |
+  evt.Parsed.http_user_agent matches "bot|Bot|crawler|Crawler|spider|Spider" &&
+  evt.Parsed.uri matches "^/(product|product-tag|product-category|wp-json|\\?|/)"
+type: leaky
+leakspeed: 2s
+capacity: 60
+groupby: evt.Parsed.source_ip
+blackhole: 10m
+labels:
+  type: webscan
+  remediation: false
+  confidence: 2
+  behavior: "high frequency crawler"
